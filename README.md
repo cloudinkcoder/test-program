@@ -1,3 +1,3 @@
 ## Test Program
 
-- github action
+- GitHub Actions
