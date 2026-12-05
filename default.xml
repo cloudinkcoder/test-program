@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="github"
+          fetch="ssh://git@github.com" />
+  <default remote="github"
+           revision="main"
+           sync-j="4" />
+
+  <project path="codespace" name="cloudinkcoder/me.git" />
+  <project path="codespace" name="cloudinkcoder/latex-code.git" />
+  <project path="projects" name="ac2learn/tools.git" />
+</manifest>
