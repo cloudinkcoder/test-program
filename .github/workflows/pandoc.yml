@@ -42,9 +42,9 @@ jobs:
         run: |
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-          typst --version
       - name: Check Typst (Find fonts)
         run: |
+          typst --version
           typst fonts | grep -i -E 'noto (serif|sans) cjk' || echo "Don't find Noto CJK, PDF will use the other fonts, please check install `fonts-noto-cjk` step"
 
       - name: (Debug Step) List generated PDF files
