@@ -27,7 +27,8 @@ jobs:
           # Refresh fonts cache
           sudo apt-get install -y --no-install-recommends fontconfig
           fc-cache -fv
-          # Verify installed fonts
+      - name: Verify installed fonts
+        run: |
           fc-list : family | sort -u
           fc-list | grep -i -E "noto"
 
@@ -42,7 +43,8 @@ jobs:
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
           typst --version
-          # Find fonts via Typst
+      - name: Check Typst (Find fonts)
+        run: |
           typst fonts | grep -i -E 'noto (serif|sans) cjk' || echo "Don't find Noto CJK, PDF will use the other fonts, please check install `fonts-noto-cjk` step"
 
       - name: (Debug Step) List generated PDF files
