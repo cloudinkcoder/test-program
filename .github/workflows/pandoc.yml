@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - .github/workflows/pandoc.yml
+
+env:
+  PANDOC_VERSION: "3.11"
+  TYPST_VERSION: "0.15.1"
 
 jobs:
   build:
@@ -15,7 +21,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-
       - name: Refresh fonts cache
         run: |
           sudo apt-get install -y --no-install-recommends fontconfig
@@ -23,10 +28,17 @@ jobs:
 
       - name: Install pandoc
         uses: pandoc/actions/setup@v1
-
       - name: Run pandoc
         run: |
           pandoc --version
+
+      - name: Install Typst
+        run: |
+          curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
+          echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - name: Check Typst and fonts
+        run: |
+          typst fonts | grep -i -E 'noto (serif|sans) cjk' || echo 'Don't find Noto CJK, PDF will use the other fonts, please check install fonts-noto-cjk step'
 
       - name: (Debug Step) List generated PDF files
         run: |
