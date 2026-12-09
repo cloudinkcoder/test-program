@@ -2,6 +2,12 @@ name: Build PDF
 
 on:
   workflow_dispatch:
+    inputs:
+      run_debug:
+        description: "Run Debug Step"
+        type: boolean
+        required: true
+        default: false
   push:
     branches: [main]
     paths:
@@ -34,7 +40,8 @@ jobs:
 
       - name: Install pandoc
         uses: pandoc/actions/setup@v1
-      - name: Check pandoc version
+      - name: (Debug Step) Check pandoc version
+        if: github.event_name == 'workflow_dispatch' && inputs.run_debug
         run: |
           pandoc --version
 
@@ -42,11 +49,16 @@ jobs:
         run: |
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-      - name: Check Typst (Find fonts)
+      - name: (Debug Step) Check Typst version
+        if: github.event_name == 'workflow_dispatch' && inputs.run_debug
         run: |
           typst --version
+
+      - name: Check Typst (Find fonts)
+        run: |
           typst fonts | grep -i -E 'noto (serif|sans) cjk' || echo "Don't find Noto CJK, PDF will use the other fonts, please check install `fonts-noto-cjk` step"
 
       - name: (Debug Step) List generated PDF files
+        if: github.event_name == 'workflow_dispatch' && inputs.run_debug
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
