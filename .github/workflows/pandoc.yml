@@ -20,14 +20,16 @@ jobs:
       - name: Install CJK fonts
         run: |
           sudo apt-get update
+          # English fonts
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          # CJK fonts
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-      - name: Refresh fonts cache
-        run: |
+          # Refresh fonts cache
           sudo apt-get install -y --no-install-recommends fontconfig
           fc-cache -fv
-      - name: Verify installed fonts
-        run: |
+          # Verify installed fonts
           fc-list : family | sort -u
+          fc-list | grep -i -E "noto"
 
       - name: Install pandoc
         uses: pandoc/actions/setup@v1
@@ -35,13 +37,12 @@ jobs:
         run: |
           pandoc --version
 
-      - name: Install Typst and Check version
+      - name: Install Typst
         run: |
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
           typst --version
-      - name: Find fonts via Typst
-        run: |
+          # Find fonts via Typst
           typst fonts | grep -i -E 'noto (serif|sans) cjk' || echo "Don't find Noto CJK, PDF will use the other fonts, please check install `fonts-noto-cjk` step"
 
       - name: (Debug Step) List generated PDF files
